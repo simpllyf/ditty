@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { generateHarmony } from "../src/compose/harmony";
 import { type MelodyNote, generateMelody } from "../src/compose/melody";
@@ -152,8 +152,8 @@ describe("developMotif", () => {
     expect(out.notes).toEqual(wide);
   });
 
-  it("keeps every transform inside the range, ordered, and within the leap cap", () => {
-    fc.assert(
+  it("keeps every transform inside the range, ordered, and within the leap cap", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 400 }),
         fc.constantFrom(...MOTIF_TRANSFORMS),

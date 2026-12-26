@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { ScoreVoice } from "../src/compose/arranger";
 import { instrumentsForVoice } from "../src/instruments";
@@ -81,8 +81,8 @@ describe("pickStyle", () => {
     expect(compact).toMatchSnapshot();
   });
 
-  it("chooses within the style's pools and ranges (any seed)", () => {
-    fc.assert(
+  it("chooses within the style's pools and ranges (any seed)", async () => {
+    await fc.assert(
       fc.property(fc.integer(), fc.constantFrom(...STYLE_NAMES), (seed, name) => {
         const c = pickStyle(makeRng(seed), name);
         const s = STYLES[name];

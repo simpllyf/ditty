@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { type HarmonyOptions, chordTonesInScale, generateHarmony } from "../src/compose/harmony";
 import { makeRng } from "../src/rng";
@@ -80,8 +80,8 @@ describe("generateHarmony — shape & determinism", () => {
 });
 
 describe("generateHarmony — invariants (any seed, any heptatonic parent)", () => {
-  it("each bar's chord is exactly the diatonic triad of its degree", () => {
-    fc.assert(
+  it("each bar's chord is exactly the diatonic triad of its degree", async () => {
+    await fc.assert(
       fc.property(
         fc.integer(),
         fc.constantFrom(...HEPTATONIC),
@@ -99,8 +99,8 @@ describe("generateHarmony — invariants (any seed, any heptatonic parent)", () 
     );
   });
 
-  it("anchors the cadence: tonic at the loop, open V at the midpoint, a V-or-IV approach", () => {
-    fc.assert(
+  it("anchors the cadence: tonic at the loop, open V at the midpoint, a V-or-IV approach", async () => {
+    await fc.assert(
       fc.property(fc.integer(), fc.integer({ min: 4, max: 24 }), (seed, bars) => {
         const p = plan(seed, { bars, generate: true });
         expect(p.cadences.final).toBe(bars - 1);

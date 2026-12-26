@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { chordAt, chordTonesInScale, generateHarmony } from "../src/compose/harmony";
 import { type MelodyNote, type MelodyOptions, generateMelody } from "../src/compose/melody";
@@ -43,8 +43,8 @@ function setup(o: SetupOpts = {}) {
 const barOf = (startBeat: number, beatsPerBar: number) => Math.floor(startBeat / beatsPerBar);
 
 describe("generateMelody — invariants", () => {
-  it("never leaps more than maxLeap, for any seed / parent / raga / leap", () => {
-    fc.assert(
+  it("never leaps more than maxLeap, for any seed / parent / raga / leap", async () => {
+    await fc.assert(
       fc.property(
         fc.integer(),
         fc.constantFrom(SCALES.major, SCALES.dorian, SCALES.harmonicMinor),
@@ -128,8 +128,8 @@ describe("generateMelody — invariants", () => {
     expect(trend("rising")).toBeGreaterThan(trend("falling"));
   });
 
-  it("lands a chord tone on every strong beat (mohanam over major, default leap)", () => {
-    fc.assert(
+  it("lands a chord tone on every strong beat (mohanam over major, default leap)", async () => {
+    await fc.assert(
       fc.property(fc.integer(), (seed) => {
         const { plan, raga, notes } = setup({ seed });
         for (const note of notes) {
@@ -146,8 +146,8 @@ describe("generateMelody — invariants", () => {
     );
   });
 
-  it("resolves the cadences: final → tonic, half-cadence bar → a V-chord tone", () => {
-    fc.assert(
+  it("resolves the cadences: final → tonic, half-cadence bar → a V-chord tone", async () => {
+    await fc.assert(
       fc.property(fc.integer(), (seed) => {
         const { plan, raga, notes } = setup({ seed });
         const bpb = plan.beatsPerBar;
@@ -165,8 +165,8 @@ describe("generateMelody — invariants", () => {
     );
   });
 
-  it("keeps repeats at maxNoteRepeat, exceeding only at a forced strong/cadence note", () => {
-    fc.assert(
+  it("keeps repeats at maxNoteRepeat, exceeding only at a forced strong/cadence note", async () => {
+    await fc.assert(
       fc.property(fc.integer(), (seed) => {
         const { plan, notes } = setup({ seed, maxNoteRepeat: 2 });
         const bpb = plan.beatsPerBar;
@@ -188,8 +188,8 @@ describe("generateMelody — invariants", () => {
     );
   });
 
-  it("keeps every degree within range (default and custom)", () => {
-    fc.assert(
+  it("keeps every degree within range (default and custom)", async () => {
+    await fc.assert(
       fc.property(
         fc.integer(),
         fc.constantFrom<readonly [number, number]>([0, 7], [0, 14], [-3, 9]),
@@ -205,8 +205,8 @@ describe("generateMelody — invariants", () => {
     );
   });
 
-  it("opens on a tonic-chord tone (bar 0 is I)", () => {
-    fc.assert(
+  it("opens on a tonic-chord tone (bar 0 is I)", async () => {
+    await fc.assert(
       fc.property(
         fc.integer(),
         fc.constantFrom(SCALES.mohanam, SCALES.hamsadhwani, SCALES.major),
@@ -219,14 +219,14 @@ describe("generateMelody — invariants", () => {
     );
   });
 
-  it("lands a chord tone on strong beats wherever the chord shares a raga tone (any pair)", () => {
+  it("lands a chord tone on strong beats wherever the chord shares a raga tone (any pair)", async () => {
     const pairs: ReadonlyArray<readonly [Scale, Scale]> = [
       [SCALES.major, SCALES.mohanam],
       [SCALES.major, SCALES.hamsadhwani],
       [SCALES.major, SCALES.hindolam], // sparse overlap → exercises the empty-intersection fallback
       [SCALES.dorian, SCALES.minorPentatonic],
     ];
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer(), fc.constantFrom(...pairs), (seed, [parent, raga]) => {
         const { plan, notes } = setup({ seed, parent, raga });
         for (const n of notes) {
@@ -397,8 +397,8 @@ describe("generateMelody — arohana / avarohana", () => {
     });
   }
 
-  it("rises on the arohana and falls on the avarohana, for any seed", () => {
-    fc.assert(
+  it("rises on the arohana and falls on the avarohana, for any seed", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 5000 }), (seed) => {
         // On a weak beat nothing competes with the grammar, so it must hold absolutely.
         const strayOnWeakBeat = offPath(melody(seed, true), SCALES.bilahari).filter(

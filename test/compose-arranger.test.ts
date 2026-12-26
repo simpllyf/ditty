@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   PART_ARRANGERS,
@@ -28,8 +28,8 @@ const freqToPc = (freq: number, rootMidi: number) =>
   (((Math.round(69 + 12 * Math.log2(freq / 440)) - rootMidi) % 12) + 12) % 12;
 
 describe("arrange — score shape & bounds", () => {
-  it("emits well-formed, in-bounds notes for any seed / swing / meter", () => {
-    fc.assert(
+  it("emits well-formed, in-bounds notes for any seed / swing / meter", async () => {
+    await fc.assert(
       fc.property(
         fc.integer(),
         fc.double({ min: 0, max: 1, noNaN: true }),
