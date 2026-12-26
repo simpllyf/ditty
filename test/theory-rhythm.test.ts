@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   DRUM_GROOVES,
@@ -35,8 +35,8 @@ describe("metricStrength", () => {
 });
 
 describe("melodyRhythm", () => {
-  it("stays ordered and inside the bar, downbeat always sounding (any seed/meter)", () => {
-    fc.assert(
+  it("stays ordered and inside the bar, downbeat always sounding (any seed/meter)", async () => {
+    await fc.assert(
       fc.property(
         fc.integer(),
         fc.integer({ min: 3, max: 6 }),

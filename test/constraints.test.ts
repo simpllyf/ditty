@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MAX_LEAP,
@@ -31,10 +31,10 @@ describe("leap cap", () => {
     expect(capLeap(5, 5, 4)).toBe(5);
   });
 
-  it("capLeap equals an exact clamp to [prev-cap, prev+cap] (any prev/candidate/cap)", () => {
+  it("capLeap equals an exact clamp to [prev-cap, prev+cap] (any prev/candidate/cap)", async () => {
     // Subsumes within-cap, direction-preservation, and pass-through in one shot;
     // a wrong-direction or always-clamp regression fails this immediately.
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: -50, max: 50 }),
         fc.integer({ min: -50, max: 50 }),
@@ -144,11 +144,11 @@ describe("ShuffleBag", () => {
     expect(new Set(cycle)).toEqual(new Set(items)); // a full cycle = one of each
   });
 
-  it("every aligned block of n draws is a full permutation (each cycle, any seed)", () => {
+  it("every aligned block of n draws is a full permutation (each cycle, any seed)", async () => {
     // Locks sampling-without-replacement beyond cycle 1, where the refill
     // boundary guard runs: a rewrite that avoided adjacency but dropped or
     // duplicated an item within a cycle would fail here.
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer(), (seed) => {
         const items = [0, 1, 2, 3, 4];
         const n = items.length;
@@ -164,8 +164,8 @@ describe("ShuffleBag", () => {
     );
   });
 
-  it("never returns the same item twice in a row (any seed)", () => {
-    fc.assert(
+  it("never returns the same item twice in a row (any seed)", async () => {
+    await fc.assert(
       fc.property(fc.integer(), (seed) => {
         const bag = new ShuffleBag([0, 1, 2, 3, 4]);
         const rng = makeRng(seed);

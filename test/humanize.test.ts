@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { type Score, arrange } from "../src/compose/arranger";
 import { humanize } from "../src/compose/humanize";
@@ -58,8 +58,8 @@ describe("humanize", () => {
     expect(h.drums.length).toBe(score.drums.length);
   });
 
-  it("keeps every note in-bounds and well-formed, for any seed", () => {
-    fc.assert(
+  it("keeps every note in-bounds and well-formed, for any seed", async () => {
+    await fc.assert(
       fc.property(fc.integer(), fc.integer(), (arrSeed, humSeed) => {
         const h = humanize(base(arrSeed), makeRng(humSeed));
         for (const part of h.parts) {

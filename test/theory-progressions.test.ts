@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FUNCTION_OF, PROGRESSIONS, functionalProgression } from "../src/theory/progressions";
 import { makeRng } from "../src/rng";
@@ -22,8 +22,8 @@ describe("FUNCTION_OF", () => {
 });
 
 describe("functionalProgression", () => {
-  it("is deterministic, the right length, opens on the tonic, stays in 0..6", () => {
-    fc.assert(
+  it("is deterministic, the right length, opens on the tonic, stays in 0..6", async () => {
+    await fc.assert(
       fc.property(fc.integer(), fc.integer({ min: 1, max: 32 }), (seed, length) => {
         const a = functionalProgression(makeRng(seed), length);
         const b = functionalProgression(makeRng(seed), length);
@@ -39,13 +39,13 @@ describe("functionalProgression", () => {
     );
   });
 
-  it("only makes legal function-to-function moves", () => {
+  it("only makes legal function-to-function moves", async () => {
     const legal: Record<string, Set<string>> = {
       T: new Set(["S", "D"]),
       S: new Set(["D", "T", "S"]),
       D: new Set(["T", "D"]),
     };
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer(), (seed) => {
         const degrees = functionalProgression(makeRng(seed), 16);
         for (let i = 1; i < degrees.length; i++) {
